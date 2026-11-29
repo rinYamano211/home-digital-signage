@@ -61,14 +61,15 @@ def tabs():
 def display_plugs():
     """Display左側面の端子に挿したプラグ＋ケーブルの範囲。
 
-    Yは2つの端子を含む範囲（プラグの幅の半分＋1を足す）。Zは基準面が未確認のため、
-    端子のZの前後にプラグの厚み（6.9）の半分と余裕を足す。
+    Yは3つの端子（タッチ用USB-C・電源USB-C・Mini HDMI）を含む範囲（プラグの幅の半分＋1を足す）。
+    Zは基準面が未確認のため、端子のZの前後にプラグの厚み（6.9）の半分と余裕を足す。
+    タッチ用のプラグの幅は約10.9（実測。Issue #176）。ほかのプラグと同じ11を使う。
     """
     half_w = 11.0 / 2 + 1.0  # 仮定：プラグの幅（11.0・10.9の大きい方）の半分＋1
     half_t = 6.9 / 2 + p.MARGIN_Z_UNCERTAIN  # 仮定
     return box(
         -p.PORT_PLUG_OUT,
-        p.PORT_POWER_Y - half_w,
+        p.PORT_TOUCH_Y - half_w,
         max(0.0, p.PORT_Z - half_t),
         0,
         p.PORT_HDMI_Y + half_w,

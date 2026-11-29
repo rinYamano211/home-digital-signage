@@ -48,6 +48,9 @@ TAB_Z1 = DISPLAY_T_BOARD  # 仮定
 # --- Displayの左側面の端子 ---
 PORT_POWER_Y = 33.5  # 実測。電源USB-Cの中心のY
 PORT_HDMI_Y = 55.5  # 実測。Mini HDMIの中心のY
+# タッチ用USB-C（電源USB-Cの下）。Issue #176で追加。測った17.5を端子の中心のYとみなす（仮定）。
+# Zは電源・HDMIと同じ PORT_Z とみなす（仮定。写真では3つの端子が同じ並びにある）
+PORT_TOUCH_Y = 17.5  # 実測（2026-11-29）。Displayの下端から
 PORT_Z = 8.9  # 実測。ただし基準面が未確認
 PORT_PLUG_OUT = 49.1  # 実測（概算）。左側面からプラグ＋ケーブルの一番外側まで
 
