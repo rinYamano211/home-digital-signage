@@ -4667,7 +4667,7 @@ better-sqlite3 ARM64互換性・Native Build負荷・Deploy Script・Health確�
 | [#8](https://github.com/rinYamano211/home-digital-signage/issues/8) | コンテンツ切替・異常時の独立性 |
 | [#9](https://github.com/rinYamano211/home-digital-signage/issues/9) | Open-Meteo・条件付きTomorrow.io・Weather固有処理 |
 | [#10](https://github.com/rinYamano211/home-digital-signage/issues/10) | Google Calendar・Service Account・Schedule固有処理 |
-| [#11](https://github.com/rinYamano211/home-digital-signage/issues/11) | 写真スライドショー。Future扱いを維持 |
+| [#11](https://github.com/rinYamano211/home-digital-signage/issues/11) | 写真スライドショー。not plannedでClose（除外。2026-11-29） |
 | [#12](https://github.com/rinYamano211/home-digital-signage/issues/12) | systemd・起動復旧・手動Deploy・Rollback・Logging |
 | [#13](https://github.com/rinYamano211/home-digital-signage/issues/13) | MVP結合・実機性能・障害復旧・72時間試験 |
 | [#15](https://github.com/rinYamano211/home-digital-signage/issues/15) | ESLint・Prettier・Type Check・Vitest・GitHub Actions |
@@ -4948,6 +4948,7 @@ Architecture 11.3のCrash Loopの値（5分以内に3回、5〜15分後に再試
 ### 26.7 Kiosk・画面
 
 - `signage`のDesktop Autologin（Raspberry Pi OSの設定）を有効にする。画面の前で誰でも操作できるが、家庭内・タッチ操作なし（Out of Scope）の前提で受け入れる。
+  - （2026-11-29追記）v1.0ではタップによるコンテンツの手動切替を行うため、タッチ操作をOut of Scopeからv1.0へ変更した。これに伴い、Desktop Autologinの受け入れ時の前提が変わる。現時点ではAutologinの採用方針を変更せず、タッチ操作によってKiosk画面からOS操作・設定変更・機密情報へのアクセスが可能にならないかを、タッチ操作の実装・検証の[Issue #180](https://github.com/rinYamano211/home-digital-signage/issues/180)で確認する。確認結果に基づき、必要に応じて受け入れ判断を見直す。
 - labwcのautostart（`~/.config/labwc/autostart`）で、`WAYLAND_DISPLAY`等の環境変数をsystemdのユーザーManagerへ渡してから、`systemctl --user start home-digital-signage-kiosk.service`を実行する。`graphical-session.target`への依存にしないのは、Pi OSのlabwcで使えるかが未確認でも、同じ形で動くようにするため。XDG autostart等と二重に起動しない。
   - ユーザーのautostartファイルを置くと、システムのautostart（パネル等）が実行されなくなる可能性がある（**検証待ち**。Kioskでは問題ない）。
 - Kiosk Unitは`Restart=always`とする。起動Scriptは、nginxの`/`が応答するまでChromiumを起動しない。60秒以内に応答がなければ終了し、systemdの再起動で待ち直す。応答の前に起動すると、Chromiumがエラーページのまま止まるため。起動後にnginxが止まっても、読み込み済みの画面がPollingの失敗を表示するだけである。
