@@ -356,9 +356,9 @@ Phase 1・2の実装後、Issue #13で結合・視認性・異常時動作・長
 
 Phase 3〜6は現時点のFuture候補であり、実装自体や記載順による優先順位を確定したロードマップではない。MVP完成後、実利用から得た要求・学習目的・必要性に基づいて再評価する。Futureのためだけの機能・技術・基盤をMVPへ先行導入しない。Phase 7の継続運用・改善は、これらのFuture機能の実装完了を前提としない。
 
-### Phase 3：写真サイネージ（Future）
+### Phase 3：写真サイネージ（除外）
 
-写真はMVP対象外。Issue #11はOpenのままFuture機能として保持する。
+写真は除外する（2026-11-29）。使ってみて不要と判断し、Issue #11はnot plannedでCloseした。以下は検討時の記録として残す。
 
 - [ ] 写真表示
 - [ ] 写真スライドショー
@@ -506,7 +506,7 @@ MVP要件定義（Issue #2）とLogical Architecture（Issue #3）は完了済�
 |---|---|
 | Issue #4：技術選定 | 外部サービス/API・予定連携サービス、Display Runtime、Shared State Store、Cache / Config保存、Supervisor・Retry / Backoff、Logging / Metrics、Data Schema / Serialization、RTC・OS・時刻同期の具体方式・設定等。詳細はarchitecture.md 第15章に従う |
 | Issue #5：UI設計 | MVP画面の具体的な表示・レイアウトと視認性 |
-| v1.0 | 専用外装・壁掛け構造 |
+| v1.0 | v1.0-a：安定化と印刷の準備（範囲の文書反映、レンダラーCrashからの自動復旧、週間天気の期限切れの自動テスト、RTC Backup Batteryの任意化、Windowsのbetter-sqlite3の方針、手動復旧・ストレージの確認手順、筐体の印刷前の確認とタッチの動作確認）。v1.0-b：設置と使い勝手（筐体の印刷・組立・壁掛け設置と設置後の確認、夜間の表示上の減光、時計の拡大、タップでの手動切替、受入確認。任意でSQLiteのBackup・Deployスクリプト・秒表示）。範囲は[要件定義 第3章](requirements.md#mvp以降の扱い既存方針と追加要求)、計画と進捗はGitHubのMilestoneを正とする |
 | Future | クラウド構成、Raspberry Piとクラウド間の通信方式、Web管理画面 |
 
 MVPのDefinition of Doneは[要件定義](requirements.md)で管理し、Issue #13で実機による受入確認を行う。

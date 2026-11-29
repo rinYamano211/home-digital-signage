@@ -4667,7 +4667,7 @@ better-sqlite3 ARM64互換性・Native Build負荷・Deploy Script・Health確�
 | [#8](https://github.com/rinYamano211/home-digital-signage/issues/8) | コンテンツ切替・異常時の独立性 |
 | [#9](https://github.com/rinYamano211/home-digital-signage/issues/9) | Open-Meteo・条件付きTomorrow.io・Weather固有処理 |
 | [#10](https://github.com/rinYamano211/home-digital-signage/issues/10) | Google Calendar・Service Account・Schedule固有処理 |
-| [#11](https://github.com/rinYamano211/home-digital-signage/issues/11) | 写真スライドショー。Future扱いを維持 |
+| [#11](https://github.com/rinYamano211/home-digital-signage/issues/11) | 写真スライドショー。not plannedでClose（除外。2026-11-29） |
 | [#12](https://github.com/rinYamano211/home-digital-signage/issues/12) | systemd・起動復旧・手動Deploy・Rollback・Logging |
 | [#13](https://github.com/rinYamano211/home-digital-signage/issues/13) | MVP結合・実機性能・障害復旧・72時間試験 |
 | [#15](https://github.com/rinYamano211/home-digital-signage/issues/15) | ESLint・Prettier・Type Check・Vitest・GitHub Actions |
