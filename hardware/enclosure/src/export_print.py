@@ -1,7 +1,8 @@
 """印刷用データ（部品ごとのSTL）の書き出しと確認（Issue #21）。
 
-3組を書き出す：本印刷用（print/full。筐体の部品）、仮印刷用（print/trial。小さなテストピース。
-trial_pieces.py）、本印刷の予備（print/full-variants。下穴の径を変えたもの）。印刷当日に仮印刷で確かめてから本印刷する（docs/enclosure-design.md 8章）。
+次の組を書き出す：本印刷用（print/full。筐体の部品）、仮印刷用（print/trial。小さなテストピース。
+trial_pieces.py）、本印刷の予備（print/full-variants。下穴の径を変えたもの）、A1用の左右2分割
+（print/split・split-variants。split.py）、分割せずに立てる向きの予備（print/upright）。印刷当日に仮印刷で確かめてから本印刷する（docs/enclosure-design.md 8章）。
 
 各部品を、印刷の向き（docs/enclosure-design.md 2章）で床（Z=0）に置き、STL（バイナリ、単位mm）で
 書き出す。書き出したSTLを読み直し、CADと合っているかを確かめる。
@@ -19,12 +20,15 @@ trial_pieces.py）、本印刷の予備（print/full-variants。下穴の径を�
   （コミット済みのデータが今のソースから作ったものか。一致しなければ終了コード1）
 """
 
+import contextlib
 import hashlib
+import io
 import re
 import shutil
 import sys
 import tempfile
 import unicodedata
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import cadquery as cq
@@ -38,6 +42,7 @@ from OCP.StlAPI import StlAPI_Writer
 import chassis
 import params as p
 import rear_cover
+import split
 import stand
 import trial_pieces
 from engraving import read_stl
@@ -134,6 +139,38 @@ for _d in PILOT_VARIANTS:
         f"輪郭を床に置く。キーホール用ネジの下穴を{_d}にしたもの（任意の部品）",
     )
 
+# A1（256 mm角）用の左右2分割（split.py。Issue #177）。小さい部品は full と同じ形
+FRONT_DOWN = [rot((1, 0, 0), 180)]
+SPLIT_PARTS = {
+    "chassis-left": (split.chassis_left, 1, FRONT_DOWN, "前面を下"),
+    "chassis-right": (split.chassis_right, 1, FRONT_DOWN, "前面を下。A1だけに入る"),
+    "cover-left": (split.cover_left, 1, [], "背面（壁の側）を下。A1だけに入る"),
+    "cover-right": (split.cover_right, 1, [], "背面（壁の側）を下"),
+    "cover-strap": (split.cover_strap, 1, [], "平らな面を下（ボスは上向き）"),
+    "joint-plate": (lambda: split.joint_plates()[0], 4, [], "平らな面を下"),
+    "clamp-plate": PARTS["clamp-plate"],
+    "top-stopper": PARTS["top-stopper"],
+    "stand-bracket": PARTS["stand-bracket"],
+}
+
+SPLIT_VARIANT_PARTS = {}
+for _d in PILOT_VARIANTS:
+    for _name in ("chassis-left", "chassis-right", "cover-strap"):
+        _make, _count, _rotations, _orient = SPLIT_PARTS[_name]
+        SPLIT_VARIANT_PARTS[f"{_name}-pilot{_d}"] = (
+            with_pilot(_make, "SCREW_PILOT_D", _d),
+            _count,
+            _rotations,
+            f"{_orient}。下穴を{_d}にしたもの",
+        )
+
+# 分割しない予備：下面を床に立て、A1の台に斜め45度で置く（Issue #177）
+STAND_DIAGONAL = [rot((1, 0, 0), 90), rot((0, 0, 1), 45)]
+UPRIGHT_PARTS = {
+    "main-chassis-upright": (chassis.chassis, 1, STAND_DIAGONAL, "下面を床に立て、斜め45度。サポートが要る"),
+    "rear-cover-upright": (rear_cover.rear_cover, 1, STAND_DIAGONAL, "下の縁を床に立て、斜め45度。サポートが要る"),
+}
+
 # 組：名前 → (部品, 表題, 説明[, 合計の重さの代わりに書く文])
 SETS = {
     "full": (PARTS, "本印刷用データ（部品の一覧）", "筐体の部品。STLは1個分なので、スライサーで数を増やす"),
@@ -149,6 +186,25 @@ SETS = {
         "print/full/ の同じ部品の代わりに使う。ほかの部品はprint/full/のまま",
         "合計の重さは出さない。2.4・2.6のどちらか片方だけを、print/full/ の同じ部品の代わりに使うため、"
         "材料の見積もりは print/full/manifest.md の合計を使う（1個の重さは上の表のとおり、full/とほぼ同じ）",
+    ),
+    "split": (
+        SPLIT_PARTS,
+        "本印刷用データ：A1用の左右2分割（部品の一覧）",
+        "造形範囲256 mm角のBambu Lab A1で使う第1案。STLは1個分なので、スライサーで数を増やす",
+    ),
+    "split-variants": (
+        SPLIT_VARIANT_PARTS,
+        "左右2分割の予備データ（下穴の径を変えたもの）",
+        f"仮印刷の下穴のテストピースで{'・'.join(str(d) for d in PILOT_VARIANTS)}が合ったときに、"
+        "print/split/ の同じ部品の代わりに使う。スタンドは print/full-variants/ のものを使う",
+        "合計の重さは出さない。材料の見積もりは print/split/manifest.md の合計を使う",
+    ),
+    "upright": (
+        UPRIGHT_PARTS,
+        "予備データ：分割せずに立てて印刷する向き",
+        "左右2分割がうまくいかないときの予備。形は print/full/ と同じで、向きだけが違う。"
+        "ほかの小さい部品は print/full/ のものを使う",
+        "重さにサポートの分は入っていない。サポートの量と時間はスライサーで確かめる",
     ),
 }
 
@@ -481,7 +537,27 @@ def compare(tmp, out_dir, digests):
     return same
 
 
-def main(argv=None):
+def build_set(name, tmp):
+    """1つの組を書き出す（別のプロセスで動く）。(合否, ファイル名→SHA-256, 表示する文)"""
+    parts, title, note, *rest = SETS[name]
+    text = io.StringIO()
+    with contextlib.redirect_stdout(text):
+        good, digests = build(tmp, parts, title, note, rest[0] if rest else None)
+    return good, digests, text.getvalue()
+
+
+def build_sets(tmps, parallel):
+    """全部の組を書き出す。parallel なら組ごとに別のプロセスで動かす。
+
+    別のプロセスはこのファイルを読み直すため、SETS を差し替えて使うとき（テスト）は parallel にしない。
+    """
+    if not parallel:
+        return [build_set(name, tmp) for name, tmp in tmps.items()]
+    with ProcessPoolExecutor(max_workers=min(4, len(tmps))) as pool:
+        return list(pool.map(build_set, tmps, tmps.values()))
+
+
+def main(argv=None, parallel=False):
     argv = sys.argv[1:] if argv is None else argv
     verify = "--verify" in argv
     for name in SETS:
@@ -489,12 +565,13 @@ def main(argv=None):
     with tempfile.TemporaryDirectory() as tmp_name:
         built = {}
         ok = True
-        for name, (parts, title, note, *rest) in SETS.items():
-            tmp = Path(tmp_name) / name
+        tmps = {name: Path(tmp_name) / name for name in SETS}
+        for tmp in tmps.values():
             tmp.mkdir()
-            good, digests = build(tmp, parts, title, note, rest[0] if rest else None)
+        for name, (good, digests, text) in zip(tmps, build_sets(tmps, parallel)):
+            print(text, end="")
             ok &= good
-            built[name] = (tmp, digests)
+            built[name] = (tmps[name], digests)
         if not ok:
             print("NGあり。出力先は変えていない")
             return 1
@@ -511,4 +588,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(parallel=True))
