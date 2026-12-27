@@ -267,3 +267,31 @@ linux("reports when the original also fails after a rollback", async () => {
   expect(await t.link("current")).toBe(t.release(names[1]));
   expect(await t.link("previous")).toBe(t.release(names[0]));
 });
+
+linux(
+  "kiosk opens the normal screen unless the demo is asked for",
+  async () => {
+    const root = await mkdtemp(join(tmpdir(), "hds-kiosk-"));
+    dirs.push(root);
+    const bin = join(root, "bin");
+    const opened = join(root, "opened");
+    await mkdir(bin);
+    await writeFile(join(bin, "curl"), "#!/bin/sh\nexit 0\n");
+    await writeFile(
+      join(bin, "chromium"),
+      `#!/bin/sh\nfor url; do :; done\nprintf '%s' "$url" > '${opened}'\n`,
+    );
+    for (const name of ["curl", "chromium"])
+      await chmod(join(bin, name), 0o755);
+    const open = async (env: NodeJS.ProcessEnv) => {
+      const PATH = `${bin}:${process.env.PATH}`;
+      await run([resolve("scripts/kiosk.sh")], { HOME: root, PATH, ...env });
+      return readFile(opened, "utf8");
+    };
+    expect(await open({})).toBe("http://127.0.0.1/");
+    expect(await open({ HDS_KIOSK_SCREEN: "other" })).toBe("http://127.0.0.1/");
+    expect(await open({ HDS_KIOSK_SCREEN: "demo" })).toMatch(
+      /^http:\/\/127\.0\.0\.1\/demo\.html\?t=\d+$/,
+    );
+  },
+);
