@@ -18,6 +18,12 @@ until curl -fs -o /dev/null --max-time 1 "$url"; do
   fi
   sleep 1
 done
+# HDS_KIOSK_SCREEN=demo opens the demo screen (docs/demo-screen.md) instead of
+# the normal one. The query only keeps Chromium from reusing the page of an
+# older release (nginx sends no-cache for index.html only).
+if [ "${HDS_KIOSK_SCREEN:-}" = demo ]; then
+  url="${url}demo.html?t=$(date +%s)"
+fi
 mkdir -p "$profile"
 # --password-store=basic: no OS keyring, so no keyring password prompt (#6).
 # Nothing is saved in this profile. Whether the prompt is gone is Pi check P6.

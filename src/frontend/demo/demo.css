@@ -1,0 +1,1267 @@
+/*
+ * デモ画面（docs/demo-screen.md）。通常画面のstyles/theme.cssは読み込まず、class名は`d-`で始める。
+ * 前半は全デザイン共通の配置と寸法、後半はデザイン（.d-yoru等）ごとの色・形・配置の違い。
+ * 押す所は、1280×800・10.1インチで約1cm以上になる64px以上にする。
+ */
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #111;
+  cursor: none;
+  user-select: none;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.d-screen,
+.d-screen * {
+  box-sizing: border-box;
+  margin: 0;
+  /* 子孫に引き継がれないため、全体に付ける。付けないと、横に動かしたときにChromiumが
+     スクロールとして扱い、スワイプを受け取れない。 */
+  touch-action: none;
+}
+
+.d-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1280px;
+  height: 800px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) 88px / minmax(0, 1fr);
+  grid-template-areas: "main" "nav";
+  gap: 16px;
+  padding: 20px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Zen Maru Gothic", sans-serif;
+  font-weight: 500;
+  font-size: 26px;
+  line-height: 1.35;
+}
+
+.d-screen button {
+  min-height: 64px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--key);
+  color: inherit;
+  font: inherit;
+  cursor: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.d-screen button:active {
+  transform: scale(0.96);
+}
+
+.d-screen button.is-primary,
+.d-options button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.d-screen ul,
+.d-screen ol {
+  padding: 0;
+  list-style: none;
+}
+
+.d-screen h1,
+.d-screen h2 {
+  font-weight: 700;
+}
+
+.d-screen svg {
+  flex-shrink: 0;
+}
+
+/* 切替のボタン */
+.d-nav {
+  grid-area: nav;
+  display: flex;
+  gap: 8px;
+}
+
+.d-nav button {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--sub);
+  font-size: 21px;
+  white-space: nowrap;
+}
+
+.d-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.d-nav button[aria-current] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* 本体 */
+.d-main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.d-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 8px;
+}
+
+.d-head h1 {
+  font-size: 40px;
+}
+
+.d-mini-clock {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  color: var(--sub);
+  font-size: 28px;
+}
+
+.d-mini-clock b {
+  color: var(--ink);
+  font-size: 60px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.d-content {
+  flex: 1;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  animation: d-in 350ms ease both;
+}
+
+@keyframes d-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.d-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 22px 28px;
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.d-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--sub);
+}
+
+.d-card-head h2 {
+  margin-right: auto;
+  font-size: 24px;
+  white-space: nowrap;
+}
+
+.d-chip {
+  padding: 2px 12px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.d-chip.is-stale {
+  color: var(--accent-text);
+}
+
+.d-message {
+  margin: auto;
+  color: var(--sub);
+  font-size: 28px;
+  text-align: center;
+}
+
+.d-screen .d-card:has(.d-attribution) {
+  padding-bottom: 26px;
+}
+
+.d-attribution {
+  position: absolute;
+  right: 24px;
+  bottom: 5px;
+  color: var(--sub);
+  font-size: 15px;
+  line-height: 1.1;
+}
+
+.d-card-notice {
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.d-card-notice h2 {
+  font-size: 44px;
+}
+
+.d-card-notice p {
+  color: var(--sub);
+}
+
+/* 時計 */
+.d-card-clock {
+  justify-content: center;
+}
+
+.d-clock-date {
+  color: var(--sub);
+  font-size: 44px;
+}
+
+.d-clock-time {
+  font-size: 260px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -8px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 天気 */
+.d-now {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.d-now svg {
+  width: 96px;
+  height: 96px;
+  color: var(--accent-text);
+}
+
+.d-now b {
+  font-size: 108px;
+  line-height: 1;
+}
+
+.d-now div {
+  display: flex;
+  flex-direction: column;
+  margin-left: auto;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.d-now strong {
+  font-size: 32px;
+}
+
+.d-now span {
+  color: var(--sub);
+  font-size: 24px;
+}
+
+.d-rain {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--sub);
+  font-size: 24px;
+}
+
+.d-rain svg {
+  width: 34px;
+  height: 34px;
+}
+
+.d-rain.is-wet {
+  padding: 10px 16px;
+  border-radius: var(--radius-s);
+  background: var(--wet-bg);
+  color: var(--wet-ink);
+}
+
+.d-hours {
+  flex: 1;
+  display: grid;
+  grid-template: repeat(2, 1fr) / repeat(6, minmax(0, 1fr));
+}
+
+.d-hours li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.d-hours li:nth-child(n + 7) {
+  border-top: 2px solid var(--line);
+}
+
+.d-hours time {
+  color: var(--sub);
+  font-size: 23px;
+  white-space: nowrap;
+}
+
+.d-hours .is-day time {
+  color: var(--accent-text);
+}
+
+.d-hours svg {
+  width: 52px;
+  height: 52px;
+}
+
+.d-hours b {
+  font-size: 36px;
+}
+
+.d-hours span {
+  color: var(--sub);
+  font-size: 22px;
+}
+
+.d-hours span.is-wet,
+.d-week span.is-wet {
+  color: var(--wet);
+  font-weight: 700;
+}
+
+.d-week {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  min-height: 0;
+}
+
+.d-week li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  border-radius: var(--radius-s);
+}
+
+.d-week li.is-today {
+  background: var(--key);
+}
+
+.d-week strong {
+  font-size: 32px;
+}
+
+.d-week small,
+.d-week span {
+  color: var(--sub);
+  font-size: 23px;
+}
+
+.d-week svg {
+  width: 76px;
+  height: 76px;
+}
+
+/* `°`の分だけ右へ寄せ、数字をアイコンの真下に揃える。 */
+.d-hours b,
+.d-week b,
+.d-week i {
+  padding-left: 0.35em;
+}
+
+.d-week b {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.d-week i {
+  color: var(--sub);
+  font-size: 34px;
+  font-style: normal;
+  line-height: 1;
+}
+
+.d-screen .is-sat {
+  color: var(--sat);
+}
+
+.d-screen .is-sun {
+  color: var(--sun);
+}
+
+/* 予定 */
+.d-row {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  padding: 5px 0;
+  font-size: 28px;
+}
+
+.d-row time {
+  flex: 0 0 96px;
+  font-variant-numeric: tabular-nums;
+}
+
+.d-row span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.d-row.is-ended {
+  color: var(--sub);
+  opacity: 0.75;
+}
+
+.d-row.is-big {
+  flex-wrap: wrap;
+  margin: 8px 0;
+  padding: 2px 0 2px 18px;
+  border-left: 8px solid var(--line);
+  font-size: 34px;
+}
+
+.d-row.is-big.is-ongoing {
+  border-color: var(--accent);
+}
+
+.d-row.is-big em {
+  flex: 0 0 100%;
+  color: var(--sub);
+  font-size: 21px;
+  font-style: normal;
+}
+
+.d-row.is-big.is-ongoing em {
+  color: var(--accent-text);
+}
+
+.d-row.is-big time {
+  flex-basis: 116px;
+}
+
+.d-row.is-big span {
+  flex: 1 1 0;
+}
+
+.d-card-focus .d-row.is-big {
+  margin: 20px 0;
+}
+
+.d-all-day {
+  display: flex;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.d-all-day span {
+  overflow: hidden;
+  padding: 4px 16px;
+  border-radius: var(--radius-s);
+  background: var(--key);
+  font-size: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.d-more {
+  color: var(--sub);
+  font-size: 22px;
+}
+
+/* 画面ごとの並べ方 */
+.d-home,
+.d-split,
+.d-memo {
+  display: grid;
+  gap: 16px;
+  min-height: 0;
+}
+
+.d-home {
+  grid-template:
+    minmax(0, 1.15fr) minmax(0, 0.55fr) minmax(0, 0.75fr) / minmax(0, 1.2fr)
+    minmax(0, 1fr);
+  grid-template-areas: "clock weather" "clock schedule" "garbage schedule";
+}
+
+.d-card-clock {
+  grid-area: clock;
+}
+
+.d-home .d-card-weather {
+  grid-area: weather;
+}
+
+.d-home .d-now b {
+  font-size: 96px;
+}
+
+.d-home .d-card-schedule {
+  grid-area: schedule;
+}
+
+.d-home .d-card-garbage {
+  grid-area: garbage;
+}
+
+.d-split {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.25fr);
+}
+
+.d-split .d-now {
+  flex-wrap: wrap;
+  margin: auto 0;
+}
+
+.d-split .d-now svg {
+  width: 150px;
+  height: 150px;
+}
+
+.d-split .d-now b {
+  font-size: 136px;
+}
+
+.d-split .d-now div {
+  flex: 0 0 100%;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 24px;
+}
+
+.d-split .d-now br {
+  display: none;
+}
+
+.d-split-calendar {
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+}
+
+.d-memo {
+  grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
+.d-card-shopping {
+  grid-row: span 2;
+}
+
+.d-garbage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+
+.d-garbage li {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  font-size: 28px;
+  white-space: nowrap;
+}
+
+.d-garbage em {
+  flex: 0 0 104px;
+  color: var(--accent-text);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.d-garbage small {
+  margin-left: auto;
+  color: var(--sub);
+  font-size: 20px;
+}
+
+.d-checks {
+  flex: 1;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 8px;
+  min-height: 0;
+}
+
+.d-checks button {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 30px;
+}
+
+.d-checks i {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 3px solid var(--sub);
+  border-radius: 12px;
+}
+
+.d-checks button[aria-pressed="true"] {
+  color: var(--sub);
+  text-decoration: line-through;
+}
+
+.d-checks button[aria-pressed="true"] i {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* カレンダー */
+.d-card-month {
+  padding: 14px 24px;
+  gap: 4px;
+}
+
+.d-month-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.d-month-head button {
+  width: 120px;
+}
+
+.d-month-head h2 {
+  font-size: 32px;
+}
+
+.d-month {
+  flex: 1;
+  display: grid;
+  grid-template: 30px / repeat(7, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 4px;
+  min-height: 0;
+  text-align: center;
+}
+
+.d-month > span {
+  color: var(--sub);
+  font-size: 21px;
+}
+
+.d-screen .d-month button {
+  position: relative;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  font-size: 30px;
+}
+
+.d-month button.has-event::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-text);
+}
+
+.d-screen .d-month button.is-today {
+  box-shadow: inset 0 0 0 3px var(--accent-text);
+}
+
+.d-screen .d-month button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.d-month button[aria-pressed="true"]::after {
+  background: var(--accent-ink);
+}
+
+.d-card-picked .d-card-head h2 {
+  color: var(--ink);
+  font-size: 32px;
+}
+
+.d-picked li {
+  padding: 14px 0;
+  border-bottom: 2px solid var(--line);
+  font-size: 28px;
+}
+
+/* タイマー */
+.d-card-dial {
+  align-items: center;
+  justify-content: center;
+}
+
+.d-dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.d-dial svg {
+  width: 460px;
+  height: 460px;
+  transform: rotate(-90deg);
+}
+
+.d-dial circle {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 22;
+}
+
+.d-dial circle.is-left {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+
+.d-dial b {
+  position: absolute;
+  font-size: 118px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.d-card-keys {
+  gap: 16px;
+}
+
+.d-card-keys > * {
+  flex: 1;
+}
+
+.d-presets {
+  display: flex;
+  gap: 16px;
+}
+
+.d-presets button {
+  flex: 1;
+  font-size: 32px;
+}
+
+.d-card-keys > button {
+  font-size: 52px;
+  font-weight: 700;
+}
+
+/* 重ねて出すもの */
+.d-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #000;
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+.d-screen .d-sheet-back {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 0;
+  background: transparent;
+  transform: none;
+}
+
+.d-sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-rows: 150px 100px;
+  gap: 16px;
+  padding: 28px 32px;
+  border-radius: 32px 32px 0 0;
+  background: var(--sheet);
+  box-shadow: 0 -12px 48px rgb(0 0 0 / 45%);
+  animation: d-up 250ms ease both;
+}
+
+@keyframes d-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.d-designs,
+.d-options {
+  display: flex;
+  gap: 16px;
+}
+
+.d-designs button,
+.d-options button {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+.d-designs b {
+  font-size: 36px;
+}
+
+.d-designs span,
+.d-options span {
+  font-size: 19px;
+}
+
+.d-screen .d-designs button[aria-pressed="true"] {
+  outline: 6px solid var(--accent-text);
+  outline-offset: 4px;
+}
+
+.d-screen .d-swatch-yoru {
+  border-radius: 24px;
+  background: #25242c;
+  color: #f2c48d;
+}
+
+.d-screen .d-swatch-kami {
+  border: 2px solid #2c3140;
+  border-radius: 4px;
+  background: #f6f0e2;
+  color: #b23a26;
+}
+
+.d-screen .d-swatch-sora {
+  border-radius: 44px;
+  background: linear-gradient(#174f8f, #4d8fc4);
+  color: #fff;
+}
+
+.d-screen .d-swatch-pop {
+  border: 4px solid #17151f;
+  border-radius: 14px;
+  background: #ffd23f;
+  color: #17151f;
+}
+
+.d-screen .d-alarm {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 40px;
+  animation: d-blink 1s ease-in-out infinite alternate;
+}
+
+.d-alarm b {
+  font-size: 160px;
+  line-height: 1;
+}
+
+@keyframes d-blink {
+  to {
+    opacity: 0.82;
+  }
+}
+
+/* よる：通常画面の配色を引き継ぐ、暗い角丸のタイル */
+.d-yoru {
+  --bg: #1c1b22;
+  --card: #25242c;
+  --key: #34323d;
+  --sheet: #2f2d37;
+  --ink: #ece6dc;
+  --sub: #b3aca1;
+  --line: #3d3a45;
+  --accent: #f2c48d;
+  --accent-ink: #2a2118;
+  --accent-text: #f2c48d;
+  --wet: #a9c4f2;
+  --wet-bg: #34476a;
+  --wet-ink: #e3edff;
+  --sat: #9db7e8;
+  --sun: #e8a39d;
+  --radius: 24px;
+  --radius-s: 18px;
+}
+
+.d-yoru .d-nav {
+  padding: 6px;
+  border-radius: 24px;
+  background: var(--card);
+}
+
+/* かみ：左に見出し、タイルなしで罫線だけの、紙の手帳 */
+.d-kami {
+  --bg: #f6f0e2;
+  --card: transparent;
+  --key: #e9dfc8;
+  --sheet: #fffaf0;
+  --ink: #2c3140;
+  --sub: #665f52;
+  --line: #cbbfa4;
+  --accent: #b23a26;
+  --accent-ink: #fffaf0;
+  --accent-text: #b23a26;
+  --wet: #27568f;
+  --wet-bg: #dbe5ec;
+  --wet-ink: #1f4676;
+  --sat: #27568f;
+  --sun: #b23a26;
+  --radius: 0;
+  --radius-s: 4px;
+  grid-template: minmax(0, 1fr) / 128px minmax(0, 1fr);
+  grid-template-areas: "nav main";
+  gap: 24px;
+  padding: 0 24px 0 0;
+}
+
+.d-kami .d-nav {
+  flex-direction: column;
+  gap: 0;
+  background: var(--ink);
+}
+
+.d-kami .d-nav button {
+  border-radius: 0;
+  color: #d9d0bd;
+}
+
+.d-kami .d-nav button[aria-current] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.d-kami .d-main {
+  padding: 20px 0;
+}
+
+.d-kami .d-head {
+  border-bottom: 5px double var(--ink);
+}
+
+.d-kami .d-card {
+  padding: 12px 16px;
+  border-top: 2px solid var(--ink);
+}
+
+.d-kami .d-home {
+  grid-template: 262px minmax(0, 1fr) 140px / minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "clock clock" "weather schedule" "garbage garbage";
+  column-gap: 40px;
+}
+
+.d-kami .d-card-clock {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 0;
+  border-bottom: 5px double var(--ink);
+}
+
+.d-kami .d-clock-date {
+  width: 300px;
+  color: var(--accent);
+  font-size: 56px;
+  font-weight: 700;
+}
+
+.d-kami .d-clock-time {
+  font-size: 236px;
+}
+
+.d-kami .d-garbage li {
+  gap: 10px;
+}
+
+.d-kami .d-home .d-garbage {
+  flex-direction: row;
+}
+
+.d-kami .d-home .d-card-weather,
+.d-kami .d-home .d-card-schedule {
+  gap: 16px;
+}
+
+.d-kami .d-week li + li {
+  border-left: 2px solid var(--line);
+  border-radius: 0;
+}
+
+.d-kami .d-sheet {
+  border-top: 5px double var(--ink);
+  border-radius: 0;
+}
+
+/* そら：天気と昼夜で変わる空の背景に、半透明のカード */
+.d-sora {
+  --bg: linear-gradient(#174f8f, #4d8fc4);
+  --card: rgb(8 26 54 / 38%);
+  --key: rgb(255 255 255 / 18%);
+  --sheet: #1b3a63;
+  --ink: #fff;
+  --sub: #dbe8f6;
+  --line: rgb(255 255 255 / 28%);
+  --accent: #fff;
+  --accent-ink: #174f8f;
+  --accent-text: #ffe08a;
+  --wet: #a5dcff;
+  --wet-bg: rgb(255 255 255 / 20%);
+  --wet-ink: #fff;
+  --sat: #b5dcff;
+  --sun: #ffc4bb;
+  --radius: 36px;
+  --radius-s: 28px;
+}
+
+.d-sora.sky-clear-night {
+  --bg: linear-gradient(#070d26, #2a2f63);
+}
+
+.d-sora[class*="sky-cloudy"],
+.d-sora[class*="sky-fog"],
+.d-sora[class*="sky-unknown"] {
+  --bg: linear-gradient(#41546b, #73879a);
+}
+
+.d-sora[class*="sky-rain"],
+.d-sora[class*="sky-storm"] {
+  --bg: linear-gradient(#1b2a3f, #46617d);
+}
+
+.d-sora[class*="sky-snow"] {
+  --bg: linear-gradient(#4a6480, #8199b1);
+}
+
+.d-sora[class*="sky-"][class*="-night"]:not(.sky-clear-night) {
+  --bg: linear-gradient(#0d1424, #333f54);
+}
+
+.d-sora .d-nav {
+  padding: 6px 14px;
+  border-radius: 44px;
+  background: var(--card);
+}
+
+.d-sora .d-nav button {
+  border-radius: 38px;
+}
+
+.d-sora .d-home {
+  grid-template-rows: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 0.9fr);
+  grid-template-areas: "clock clock clock" "weather schedule garbage";
+}
+
+.d-sora .d-card-clock {
+  align-items: center;
+  background: transparent;
+  text-align: center;
+}
+
+.d-sora .d-clock-time {
+  font-size: 250px;
+}
+
+.d-sora .d-home .d-card {
+  gap: 8px;
+}
+
+.d-sora .d-home .d-card:not(.d-card-clock) {
+  padding: 18px 24px;
+}
+
+.d-sora .d-home .d-now {
+  gap: 10px;
+}
+
+.d-sora .d-home .d-now b {
+  font-size: 80px;
+}
+
+.d-sora .d-home .d-now svg {
+  width: 70px;
+  height: 70px;
+}
+
+.d-sora .d-home .d-garbage li {
+  gap: 8px;
+  font-size: 25px;
+}
+
+.d-sora .d-home .d-rain {
+  font-size: 21px;
+}
+
+.d-sora .d-home .d-row.is-big {
+  font-size: 28px;
+}
+
+/* ポップ：上にタブ、太い線とずらした影の色のブロック */
+.d-pop {
+  --bg: #fff3d9;
+  --card: #fff;
+  --key: #ffe9b0;
+  --sheet: #fff;
+  --ink: #17151f;
+  --sub: #4b4757;
+  --line: #17151f;
+  --accent: #ff5d5d;
+  --accent-ink: #17151f;
+  --accent-text: #b3261e;
+  --wet: #0b57a8;
+  --wet-bg: #17151f;
+  --wet-ink: #fff;
+  --sat: #0b57a8;
+  --sun: #b3261e;
+  --radius: 18px;
+  --radius-s: 12px;
+  grid-template-rows: 88px minmax(0, 1fr);
+  grid-template-areas: "nav" "main";
+}
+
+.d-pop .d-nav button {
+  border: 4px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+}
+
+.d-pop .d-nav button[aria-current] {
+  background: var(--ink);
+  color: #ffd23f;
+}
+
+.d-pop .d-nav .d-nav-design {
+  background: #b9a5ff;
+}
+
+.d-pop .d-card {
+  margin: 0 6px 6px 0;
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.d-pop .d-home {
+  grid-template:
+    minmax(0, 1fr) minmax(0, 0.9fr) / minmax(0, 1fr) minmax(0, 0.22fr)
+    minmax(0, 0.95fr);
+  grid-template-areas: "clock clock weather" "garbage schedule schedule";
+  gap: 14px;
+}
+
+.d-pop .d-card-clock {
+  background: #ffd23f;
+}
+
+.d-pop .d-clock-time {
+  font-size: 216px;
+}
+
+.d-pop .d-home .d-now {
+  gap: 10px;
+}
+
+.d-pop .d-home .d-now b {
+  font-size: 84px;
+}
+
+.d-pop .d-home .d-now svg {
+  width: 80px;
+  height: 80px;
+}
+
+.d-pop .d-home .d-rain {
+  font-size: 21px;
+}
+
+.d-pop .d-clock-date {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.d-pop .d-card-weather,
+.d-pop .d-card-week,
+.d-pop .d-card-picked {
+  background: #8fd3ff;
+}
+
+.d-pop .d-card-schedule,
+.d-pop .d-card-focus,
+.d-pop .d-card-dial {
+  background: #ffb3c7;
+}
+
+.d-pop .d-card-garbage,
+.d-pop .d-card-hourly {
+  background: #a8e6a1;
+}
+
+.d-pop .d-card-payment,
+.d-pop .d-card-keys {
+  background: #d3c6ff;
+}
+
+.d-pop .d-card button:not(.d-month button) {
+  border: 3px solid var(--ink);
+  background: #fff;
+}
+
+.d-pop .d-card button.is-primary {
+  background: #ffd23f;
+}
+
+.d-pop .d-week li.is-today {
+  background: #fff;
+}
+
+.d-pop .d-row.is-big.is-ongoing {
+  border-color: var(--ink);
+}
+
+.d-pop .d-card-head,
+.d-pop .d-row.is-big.is-ongoing em {
+  color: var(--ink);
+}
