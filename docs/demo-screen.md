@@ -41,9 +41,9 @@ systemctl --user unset-environment HDS_KIOSK_SCREEN
 systemctl --user restart home-digital-signage-kiosk
 ```
 
-画面の「デザイン」→「デモを終える」でも、その場で通常の画面へ戻る。ただし、環境変数が残っている間は、Kioskを再起動するとデモ画面が開く。
+画面の「デザイン」→「デモを終える」でも、通常の画面を表示できる。左上の「デモへ戻る」を押すと、デモ画面に戻る（動いていたタイマーは止まる）。環境変数が残っている間は、Kioskを再起動するとデモ画面が開く。
 
-電源を入れ直してもデモ画面を開きたいとき：
+電源を入れ直してもデモ画面を開きたいとき（キーボードやSSHを使えない場所へ持っていくとき）：
 
 ```sh
 mkdir -p ~/.config/systemd/user/home-digital-signage-kiosk.service.d

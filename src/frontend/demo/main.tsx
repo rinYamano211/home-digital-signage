@@ -4,7 +4,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "../styles/fonts";
 import "./demo.css";
-import { DemoApp } from "./DemoApp";
+import { DemoRoot } from "./DemoRoot";
 
 const container = document.getElementById("root");
 if (container === null) {
@@ -13,6 +13,6 @@ if (container === null) {
 
 createRoot(container).render(
   <StrictMode>
-    <DemoApp />
+    <DemoRoot />
   </StrictMode>,
 );

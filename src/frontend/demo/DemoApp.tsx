@@ -89,7 +89,7 @@ function useMonotonic(active: boolean): number {
 }
 
 /** デモ画面（docs/demo-screen.md）。通常画面とは別の入口（/demo.html）で開く。 */
-export function DemoApp() {
+export function DemoApp({ onExit }: { readonly onExit: () => void }) {
   const [state, dispatch] = useReducer(demoReducer, null, () =>
     initialState(loadSettings()),
   );
@@ -262,7 +262,9 @@ export function DemoApp() {
         </div>
       </div>
       {state.dim && <div className="d-dim" />}
-      {state.sheet && <Sheet state={state} dispatch={dispatch} />}
+      {state.sheet && (
+        <Sheet state={state} dispatch={dispatch} onExit={onExit} />
+      )}
       {timerDone(timer, mono) && (
         <button
           type="button"
@@ -280,9 +282,11 @@ export function DemoApp() {
 function Sheet({
   state,
   dispatch,
+  onExit,
 }: {
   readonly state: DemoState;
   readonly dispatch: (action: DemoAction) => void;
+  readonly onExit: () => void;
 }) {
   const demo = state.source === "demo";
   return (
@@ -335,7 +339,7 @@ function Sheet({
             予定と天気
             <span>{demo ? "デモデータ" : "実データ"}</span>
           </button>
-          <button type="button" onClick={() => window.location.assign("/")}>
+          <button type="button" onClick={onExit}>
             デモを終える
             <span>いつもの画面へ</span>
           </button>
